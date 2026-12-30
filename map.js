@@ -92,7 +92,11 @@ canvas.onpointerup=e=>{
  if(g.points.length===1)choose(g.points[0]);else{candidates=g.points.map(p=>p.id);refresh()}
 };
 q.oninput=kind.onchange=closeDetail;
-$('#form').onreset=()=>queueMicrotask(closeDetail);
+$('#form').onreset=e=>{
+ e.preventDefault();
+ q.value='';kind.value='';
+ closeDetail()
+};
 $('#form').onsubmit=e=>{e.preventDefault();if(hits.length===1)choose(hits[0]);else results.querySelector('button')?.focus()};
 document.onkeydown=e=>{if(e.key==='Escape')closeDetail()};
 async function check(){
