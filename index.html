@@ -1,14 +1,108 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><title>Atlas · P2 地图验证</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;color:#183739;background:#f6f7f4}main{display:grid;height:100dvh;grid-template-columns:336px 1fr}section{display:flex;flex-direction:column;gap:10px;padding:16px;overflow:hidden}header,form,footer{display:flex;align-items:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between}small,footer{font-size:13px;color:#486862}a{color:#155b5c}button,input,select{border:1px solid #c7d6d4;border-radius:7px;color:inherit;background:white;font:inherit;padding:8px;min-height:41px}button{cursor:pointer;text-align:left}button:hover,button:focus-visible,button.on{background:#d1eee3}input{width:100%}#results{overflow:auto;min-height:55px;display:grid;gap:5px}#results button{width:100%}#detail{background:#e1eee7;padding:8px;overflow:auto;max-height:34%}figure{margin:0;position:relative;min-width:0;min-height:0}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}nav{position:absolute;top:12px;right:12px}nav button{width:44px;text-align:center}output{position:absolute;bottom:10px;left:10px;background:#fff;padding:6px;font-size:13px;max-width:95%}footer{margin-top:auto}#note{font-size:14px} @media(max-width:700px){main{grid-template-columns:1fr;grid-template-rows:44% 56%}figure{grid-row:1}section{padding:8px;gap:5px}form{flex-wrap:nowrap}input{min-width:0}select{max-width:105px}header{font-size:14px}footer{font-size:11px}#note{font-size:12px}#detail{max-height:37%}}
-#results{grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr);align-content:start}
-#results button{overflow-wrap:anywhere}
-form button{flex:none;white-space:nowrap}
-</style>
-<main><section><header><strong>ATLAS　/　P2</strong><small>隔离验证 · 30 个样本</small></header>
-<form id="form"><input type="search" id="q" placeholder="中文、英文或 x,y" aria-label="搜索地点"><select id="kind" aria-label="分类"><option value="">全部类别</option></select><button type="reset">重置</button></form>
-<div id="note" role="status"></div><div id="detail" hidden></div><div id="results"></div>
-<footer><a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noreferrer">Open GTA 6 Map</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · 抽样与试译</footer></section>
-<figure><canvas aria-label="日间底图，滚轮缩放或拖动"></canvas><nav><button id="plus" aria-label="放大">＋</button> <button id="minus" aria-label="缩小">−</button></nav><output></output></figure></main>
-<script src="sample.js"></script><script src="atlas.js"></script><script src="map.js"></script></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="referrer" content="no-referrer">
+<title>GTA6 Atlas · 霓虹海岸 III · P5.1</title>
+<link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="neon.css">
+</head>
+<body>
+<main>
+  <aside id="explorer" aria-label="地点查询">
+    <button class="handle" aria-label="调整列表高度"></button>
+    <header>
+      <h1 aria-label="GTA6 Atlas">
+        <svg viewBox="0 0 180 85" aria-hidden="true" class="brand">
+          <g transform="translate(18 4) skewX(-12)" fill="currentColor" fill-rule="evenodd">
+            <path d="M8 0h28v11H14v22h9v-6h-5V16h18v27H8L0 36V7z"/>
+            <path d="M39 0h34v11H63v32H49V11H39z"/>
+            <path d="M81 0h23l9 43H98l-1-7H86l-1 7H71zM91 10l-3 16h8l-3-16z"/>
+            <path fill="#ff6994" d="M121 0h28v10h-20v6h15l6 6v15l-6 6h-23l-6-6V6zM129 25v9h8v-9z"/>
+          </g>
+          <g transform="translate(9 51) skewX(-12)" fill="#fff6ee" fill-rule="evenodd">
+            <path d="M7 0h12l6 27h-8l-1-5H9l-1 5H0zm5 6-2 11h5L13 6zM24 0h23v6h-8v21h-8V6h-7zM51 0h8v21h12v6H51zM80 0h12l6 27h-8l-1-5h-7l-1 5h-8zm5 6-2 11h5L86 6zM104 0h19v6h-15v5h11l4 4v8l-4 4h-19v-6h15v-5h-11l-4-4V4z"/>
+            <path fill="#ff568d" d="M128 0h24v5h-24z"/><path fill="#ff8679" d="M128 11h24v5h-24z"/><path fill="#ffc77c" d="M128 22h24v5h-24z"/>
+          </g>
+        </svg>
+      </h1>
+      <button class="square" id="fold" aria-label="收起左栏" data-icon="panel"></button>
+    </header>
+    <div class="query">
+      <label class="field"><i data-icon="search"></i><input type="search" placeholder="搜地点、别名或坐标" aria-label="搜索地点、别名或坐标" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+      <button class="square" id="filter" aria-label="展开或收起分类" data-icon="filter" aria-expanded="true"></button>
+    </div>
+    <div id="filters">
+      <div class="line"><button id="more" aria-haspopup="dialog">全部分类</button><button id="mode">多选</button><div class="spacer"></div><button id="all">全选</button><button id="none">清空</button></div>
+      <div id="types"></div>
+    </div>
+    <button id="activeFilter" hidden></button>
+    <div class="line summary">
+      <strong id="total" role="status"></strong><div class="spacer"></div>
+      <button id="fit" hidden>定位结果</button><button id="reset">重置</button>
+    </div>
+    <div class="scroll" id="list"></div>
+  </aside>
+  <section id="map" aria-label="霓虹海岸地图">
+    <canvas tabindex="0" aria-label="方向键平移，加减键缩放"></canvas>
+    <div id="markers"></div>
+    <div id="hoverCard" hidden></div>
+    <button class="square floating" id="unfold" data-icon="panel" aria-label="展开左栏" hidden></button>
+    <nav id="regions" class="floating" aria-label="切换地区"></nav>
+    <div id="warning" class="floating" hidden><span role="status"></span><button>重试</button></div>
+    <button class="floating" id="resume" hidden>查看详情</button>
+    <div class="north" aria-hidden="true">
+      <svg viewBox="0 0 56 70"><path stroke="currentColor" stroke-width="2" fill="none" d="M24 12V3l8 9V3"/>
+      <circle cx="28" cy="41" r="21.5" stroke="currentColor" opacity=".42" fill="none"/>
+      <path stroke="currentColor" stroke-width="1.5" d="M2 41h7m38 0h7M28 15v7m0 38v7"/>
+      <path fill="#ff648c" d="M28 25l9 23-9-5z"/><path fill="currentColor" d="M28 25l-9 23 9-5z"/></svg>
+    </div>
+    <div class="stamp" aria-hidden="true"><div id="city"></div><div id="readout"></div></div>
+    <div id="tools">
+      <button class="square floating" id="locate" data-icon="aim" aria-label="定位当前地点或结果"></button>
+      <div class="floating">
+       <button class="square" id="plus" data-icon="plus" aria-label="放大"></button>
+       <button class="square" id="minus" data-icon="minus" aria-label="缩小"></button>
+      </div>
+    </div>
+    <button id="sync" class="floating" aria-label="地图数据与更新" aria-haspopup="dialog">本地数据</button>
+    <footer><a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noreferrer">Open GTA 6 Map</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · 合并、汉化与配色</footer>
+  </section>
+  <aside id="detail" aria-label="地点详情" hidden>
+    <button class="handle" aria-label="调整详情高度"></button>
+    <div class="bar">
+      <button id="back"></button><div class="spacer"></div>
+      <span id="position"></span><button class="square" id="prev" data-icon="next" aria-label="上一个结果"></button>
+      <button class="square" id="next" data-icon="next" aria-label="下一个结果"></button>
+      <button class="square" id="hide" aria-label="收起详情" data-icon="panel"></button>
+      <button class="square" id="close" data-icon="close" aria-label="关闭详情并返回地图"></button>
+    </div>
+    <div class="scroll" id="info"></div>
+  </aside>
+</main>
+<dialog id="updates" aria-labelledby="syncTitle">
+ <div class="pickerHead"><h2 id="syncTitle">地图数据</h2><button class="square" data-icon="close" aria-label="关闭数据状态"></button></div>
+ <p id="syncNote" role="status"></p><dl id="sourceInfo"></dl>
+ <button id="check">重新检查</button>
+</dialog>
+<dialog id="picker" aria-labelledby="pickerTitle">
+ <div class="pickerHead"><h2 id="pickerTitle">地点分类</h2><button class="square" id="cancel" aria-label="关闭筛选" data-icon="close"></button></div>
+ <div class="criteria"><label>解锁章节<select id="chapter"></select></label><label>防剧透<select id="spoiler"></select></label></div>
+ <p id="caution" hidden>仅折叠后续章节和章节未知的说明与配图。名称仍可见，无法完全避免剧透。</p>
+ <div class="line"><button id="usual">常用</button><button id="pickAll">全选</button><button id="pickNone">清空</button><span class="spacer"></span><button id="pickMode"></button></div>
+ <div id="options"></div><button id="apply"></button>
+</dialog>
+<dialog id="viewer" aria-labelledby="photoTitle">
+  <div><strong id="photoTitle"></strong><button class="square" data-icon="close" aria-label="关闭大图" autofocus></button></div>
+  <img alt="">
+</dialog>
+<script src="atlas.js?v=p51"></script>
+<script src="points.js"></script>
+<script src="facts.js"></script>
+<script src="zh-cn.js"></script>
+<script src="catalog.js"></script>
+<script src="ui.js"></script>
+<script src="map.js?v=p51"></script>
+<script src="updates.js"></script>
+</body></html>
